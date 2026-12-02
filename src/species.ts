@@ -65,6 +65,8 @@ export interface Species {
   sensitivity: number;
   appetite: number;
   ground?: boolean;
+  laps?: boolean;
+  dash?: number;
   nipper?: boolean;
   livebearer?: boolean;
   grazer?: boolean;
@@ -236,7 +238,8 @@ const neon: Species = {
   reach: [0, 0.85],
   school: 'tight',
   minGroup: 6,
-  cruise: 42,
+  cruise: 50,
+  dash: 0.02,
   bioload: 1,
   sensitivity: 1.3,
   appetite: 1,
@@ -303,7 +306,9 @@ const rummy: Species = {
   reach: [0, 0.85],
   school: 'tight',
   minGroup: 8,
-  cruise: 52,
+  cruise: 82,
+  laps: true,
+  dash: 0.04,
   bioload: 1.2,
   sensitivity: 1.5,
   appetite: 1,
@@ -366,7 +371,8 @@ const harlequin: Species = {
   reach: [0, 0.8],
   school: 'tight',
   minGroup: 8,
-  cruise: 48,
+  cruise: 58,
+  dash: 0.03,
   bioload: 1.2,
   sensitivity: 1,
   appetite: 1,
@@ -424,7 +430,8 @@ const danio: Species = {
   reach: [0, 0.75],
   school: 'tight',
   minGroup: 6,
-  cruise: 105,
+  cruise: 115,
+  dash: 0.08,
   bioload: 1.3,
   sensitivity: 0.6,
   appetite: 1.2,
@@ -486,7 +493,8 @@ const tigerbarb: Species = {
   reach: [0, 0.9],
   school: 'tight',
   minGroup: 6,
-  cruise: 68,
+  cruise: 92,
+  dash: 0.12,
   bioload: 1.8,
   sensitivity: 0.8,
   appetite: 1.3,
@@ -553,7 +561,8 @@ const cherrybarb: Species = {
   reach: [0.05, 0.97],
   school: 'loose',
   minGroup: 5,
-  cruise: 42,
+  cruise: 52,
+  dash: 0.04,
   bioload: 1.4,
   sensitivity: 0.8,
   appetite: 1,
@@ -606,7 +615,7 @@ const guppy: Species = {
   reach: [0, 0.8],
   school: 'loose',
   minGroup: 3,
-  cruise: 45,
+  cruise: 48,
   bioload: 1.2,
   sensitivity: 0.9,
   appetite: 1,
@@ -834,7 +843,8 @@ const swordtail: Species = {
   reach: [0, 0.9],
   school: 'loose',
   minGroup: 3,
-  cruise: 58,
+  cruise: 68,
+  dash: 0.03,
   bioload: 3,
   sensitivity: 0.8,
   appetite: 1.3,

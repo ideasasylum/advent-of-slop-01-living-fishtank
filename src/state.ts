@@ -30,6 +30,7 @@ export interface Fish {
   modeT: number;
   prey: number;
   nipT: number;
+  dash: number;
   dead: number;
   cause: string;
 }
@@ -155,6 +156,7 @@ export const makeFish = (t: Tank, sp: SpeciesId, x: number, y: number, z: number
     modeT: 0,
     prey: -1,
     nipT: rand(5, 20),
+    dash: 0,
     dead: 0,
     cause: '',
   };

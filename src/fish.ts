@@ -20,6 +20,13 @@ const reachOf = (f: Fish, food: Food): boolean => {
 const pickTarget = (f: Fish, sp: Species, light: number) => {
   const [top, bot] = bandY(f.sp, f.z);
   const lazy = light < 0.3 && !nocturnal(sp);
+  if (sp.laps && !lazy) {
+    f.tx = f.x < W / 2 ? rand(W - 260, W - 140) : rand(140, 260);
+    f.ty = clamp(f.y + rand(-20, 20), top, bot);
+    f.tz = clamp(f.z + rand(-60, 60), 60, DEPTH - 60);
+    f.tt = 40;
+    return;
+  }
   const span = lazy ? 120 : sp.ground ? 260 : 520;
   f.tx = clamp(f.x + rand(-span, span), 90, W - 90);
   f.tz = clamp(f.z + rand(-span * 0.5, span * 0.5), 50, DEPTH - 50);
@@ -100,9 +107,15 @@ export const updateFish = (t: Tank, dt: number, time: number, light: number): vo
     f.modeT -= dt;
     f.tt -= dt;
     f.nipT -= dt;
+    f.dash = Math.max(0, (f.dash || 0) - dt);
     const night = light < 0.3;
     const active = nocturnal(sp) ? (night ? 1 : 0.45) : night ? 0.4 : 1;
-    let cruise = sp.cruise * active * (0.6 + 0.4 * f.size) * (0.55 + 0.45 * Math.max(0, f.hp));
+    const pace = 0.88 + 0.24 * ((f.seed % 997) / 997);
+    if (!night && f.mode === 'swim' && f.dash === 0 && sp.dash && Math.random() < sp.dash * dt) {
+      f.dash = rand(0.4, 0.9);
+      if (!sp.laps) f.tx = clamp(f.x + Math.sign(f.vx || 1) * rand(150, 320), 90, W - 90);
+    }
+    let cruise = sp.cruise * pace * active * (0.6 + 0.4 * f.size) * (0.55 + 0.45 * Math.max(0, f.hp)) * (f.dash > 0 ? 2 : 1);
     let maxSpeed = cruise * 1.4;
     let dx = 0;
     let dy = 0;
@@ -210,11 +223,11 @@ export const updateFish = (t: Tank, dt: number, time: number, light: number): vo
       if (f.tt <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y, f.tz - f.z) < 40) pickTarget(f, sp, light);
       const lead = leaders.get(f.sp);
       if (sp.school !== 'none' && lead && lead !== f) {
-        const spread = sp.school === 'tight' ? 70 : 220;
+        const spread = sp.school === 'tight' ? 150 : 320;
         const sx = Math.sin(f.seed) * spread;
-        const sy = Math.cos(f.seed * 1.7) * spread * 0.35;
+        const sy = Math.cos(f.seed * 1.7) * spread * (sp.laps ? 0.12 : 0.35);
         const sz = Math.sin(f.seed * 2.3) * spread * 0.6;
-        f.tx = lead.tx + sx;
+        f.tx = clamp(lead.tx + sx, 90, W - 90);
         f.ty = lead.ty + sy;
         f.tz = clamp(lead.tz + sz, 50, DEPTH - 50);
       }
@@ -261,19 +274,22 @@ export const updateFish = (t: Tank, dt: number, time: number, light: number): vo
         n++;
       }
       if (n > 0 && f.mode === 'swim') {
-        const k = sp.school === 'tight' ? 0.9 : 0.25;
-        ax += (cx / n - f.x) * k * 0.6 + (vx / n - f.vx) * k;
-        ay += (cy / n - f.y) * k * 0.6 + (vy / n - f.vy) * k;
-        az += (cz / n - f.z) * k * 0.6 + (vz / n - f.vz) * k;
+        const pull = sp.school === 'tight' ? 0.08 : 0.025;
+        const align = sp.school === 'tight' ? 0.5 : 0.2;
+        ax += (cx / n - f.x) * pull + (vx / n - f.vx) * align;
+        ay += (cy / n - f.y) * pull + (vy / n - f.vy) * align;
+        az += (cz / n - f.z) * pull + (vz / n - f.vz) * align;
       }
     }
+
+    if (sp.laps && f.mode === 'swim') ay -= f.vy * 1.5;
 
     for (const o of t.fish) {
       if (o === f || o.mode === 'dead') continue;
       const ox = f.x - o.x;
       const oy = f.y - o.y;
       const oz = f.z - o.z;
-      const min = (L + lengthOf(o)) * 0.32;
+      const min = (L + lengthOf(o)) * (o.sp === f.sp && !sp.ground ? 0.5 : 0.32);
       const d = Math.hypot(ox, oy, oz);
       if (d > 0 && d < min) {
         const push = ((min - d) / min) * 260;
