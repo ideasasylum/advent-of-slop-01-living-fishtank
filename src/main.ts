@@ -381,18 +381,18 @@ const updateHud = () => {
   const stock = stocking(tank);
   q('[data-stock]').textContent = `${Math.round(stock * 100)}%`;
   const sb = q('[data-stockbar]');
-  sb.style.width = `${Math.min(100, stock * 100)}%`;
+  sb.style.transform = `scaleX(${Math.min(1, stock)})`;
   sb.style.background = stock > 1 ? 'var(--bad)' : stock > 0.85 ? 'var(--warn)' : 'var(--accent)';
   const cover = algaeCover(tank);
   q('[data-algae]').textContent = `${Math.round(cover * 100)}%`;
   const ab = q('[data-algaebar]');
-  ab.style.width = `${Math.min(100, cover * 100)}%`;
+  ab.style.transform = `scaleX(${Math.min(1, cover)})`;
   ab.style.background = '#79a84a';
   const alive = tank.fish.filter((f) => f.mode !== 'dead');
   const fed = alive.length ? 1 - alive.reduce((s, f) => s + f.hunger, 0) / alive.length : 1;
   q('[data-fed]').textContent = alive.length ? (fed > 0.7 ? 'Well fed' : fed > 0.35 ? 'Peckish' : 'Hungry') : '–';
   const fb = q('[data-fedbar]');
-  fb.style.width = `${fed * 100}%`;
+  fb.style.transform = `scaleX(${fed})`;
   fb.style.background = fed > 0.35 ? 'var(--accent)' : 'var(--warn)';
   const kinds = new Set(alive.map((f) => f.sp)).size;
   q('[data-counts]').textContent = `${alive.length} fish of ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} · ${tank.plants.length} plants`;
@@ -440,7 +440,7 @@ const updateInfo = () => {
   const body = info.querySelector('[data-body]')!;
   body.innerHTML = `<dl>
       ${look ? `<dt>Looks</dt><dd>${look}</dd>` : ''}
-      <dt>Health</dt><dd>${hpLabel(f.hp)} <div class="bar"><i style="width:${Math.max(0, f.hp) * 100}%;background:${f.hp > 0.6 ? 'var(--accent)' : f.hp > 0.3 ? 'var(--warn)' : 'var(--bad)'}"></i></div></dd>
+      <dt>Health</dt><dd>${hpLabel(f.hp)} <div class="bar"><i style="transform:scaleX(${Math.max(0, f.hp)});background:${f.hp > 0.6 ? 'var(--accent)' : f.hp > 0.3 ? 'var(--warn)' : 'var(--bad)'}"></i></div></dd>
       <dt>Hunger</dt><dd>${f.hunger < 0.35 ? 'Full' : f.hunger < 0.7 ? 'Peckish' : 'Hungry'}</dd>
       <dt>Swims</dt><dd>${sp.level}</dd>
       <dt>Group</dt><dd>${group} in tank${sp.school === 'none' ? '' : ` · likes ${sp.minGroup}+`}</dd>

@@ -182,10 +182,12 @@ button {
 .bar i {
   display: block;
   height: 100%;
-  width: 0;
+  width: 100%;
   border-radius: 3px;
   background: var(--accent);
-  transition: width 0.4s, background 0.4s;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s, background 0.4s;
 }
 
 .counts {
@@ -212,22 +214,35 @@ button {
 }
 
 .toast {
+  --tone: var(--accent);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
   padding: 10px 14px;
   font-size: 13px;
-  border-left: 3px solid var(--accent);
   animation: toast-in 0.25s ease-out;
 }
 
+.toast::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+  transform: translateY(-1px);
+}
+
 .toast.warn {
-  border-left-color: var(--warn);
+  --tone: var(--warn);
 }
 
 .toast.bad {
-  border-left-color: var(--bad);
+  --tone: var(--bad);
 }
 
 .toast.good {
-  border-left-color: var(--good);
+  --tone: var(--good);
 }
 
 .toast.out {
